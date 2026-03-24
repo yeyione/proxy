@@ -1,44 +1,93 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
-  <title>Patrón Proxy — Demo</title>
+  <title>Patrón Proxy</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      background: #0f172a;
+      background: #2a1130;
       color: #f8fafc;
       font-family: 'Segoe UI', sans-serif;
       min-height: 100vh;
       padding: 30px 20px;
     }
-    h1 { text-align: center; font-size: 2rem; margin-bottom: 4px; }
-    h1 span { color: #6366f1; }
-    .subtitle { text-align: center; color: #94a3b8; margin-bottom: 30px; font-size: 0.95rem; }
 
-    .container { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 4px;
+    }
+
+    h1 span {
+      color: #ec63f1;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #b894b6;
+      margin-bottom: 30px;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
 
     .card {
-      background: #1e293b;
+      background: #3b1e38;
       border-radius: 12px;
       padding: 20px 24px;
-      border: 1px solid #334155;
+      border: 1px solid #55334e;
     }
-    .card h2 { font-size: 1rem; color: #94a3b8; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 1px; }
+
+    .card h2 {
+      font-size: 1rem;
+      color: #b594b8;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
 
     /* Controls */
-    .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-    label { color: #94a3b8; font-size: 0.9rem; }
-    select, input[type=text] {
-      background: #0f172a;
-      border: 1px solid #334155;
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    label {
+      color: #b894b2;
+      font-size: 0.9rem;
+    }
+
+    select,
+    input[type=text] {
+      background: #2a0f2a;
+      border: 1px solid #553352;
       color: #f8fafc;
       border-radius: 8px;
       padding: 8px 14px;
       font-size: 0.95rem;
       outline: none;
     }
-    select:focus, input:focus { border-color: #6366f1; }
+
+    select:focus,
+    input:focus {
+      border-color: #f163c6;
+    }
+
     button {
       padding: 9px 22px;
       border-radius: 8px;
@@ -48,13 +97,24 @@
       cursor: pointer;
       transition: opacity 0.15s;
     }
-    button:hover { opacity: 0.85; }
-    .btn-primary { background: #6366f1; color: white; }
-    .btn-clear { background: #334155; color: #94a3b8; }
+
+    button:hover {
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: #d963f1;
+      color: white;
+    }
+
+    .btn-clear {
+      background: #4f3355;
+      color: #b494b8;
+    }
 
     /* Log */
     .log {
-      background: #0d1117;
+      background: #150d17;
       border-radius: 10px;
       padding: 16px;
       min-height: 180px;
@@ -66,44 +126,145 @@
       flex-direction: column;
       gap: 6px;
     }
-    .log-entry { display: flex; gap: 10px; align-items: flex-start; }
-    .log-time { color: #475569; min-width: 60px; }
-    .log-msg { flex: 1; }
-    .log-entry.success .log-msg { color: #10b981; }
-    .log-entry.error   .log-msg { color: #ef4444; }
-    .log-entry.info    .log-msg { color: #6366f1; }
-    .log-entry.warn    .log-msg { color: #f59e0b; }
-    .log-empty { color: #475569; font-style: italic; }
+
+    .log-entry {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .log-time {
+      color: #694767;
+      min-width: 60px;
+    }
+
+    .log-msg {
+      flex: 1;
+    }
+
+    .log-entry.success .log-msg {
+      color: #10b981;
+    }
+
+    .log-entry.error .log-msg {
+      color: #ef4444;
+    }
+
+    .log-entry.info .log-msg {
+      color: #f163f1;
+    }
+
+    .log-entry.warn .log-msg {
+      color: #f59e0b;
+    }
+
+    .log-empty {
+      color: #634769;
+      font-style: italic;
+    }
 
     /* State panel */
-    .state-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .state-item { background: #0f172a; border-radius: 8px; padding: 12px 16px; }
-    .state-label { font-size: 0.78rem; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
-    .state-value { font-size: 1.1rem; font-weight: 700; font-family: 'Consolas', monospace; }
-    .state-value.green  { color: #10b981; }
-    .state-value.red    { color: #ef4444; }
-    .state-value.purple { color: #818cf8; }
-    .state-value.amber  { color: #f59e0b; }
+    .state-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .state-item {
+      background: #150d17;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .state-label {
+      font-size: 0.78rem;
+      color: #8b6488;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .state-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: 'Consolas', monospace;
+    }
+
+    .state-value.green {
+      color: #10b981;
+    }
+
+    .state-value.red {
+      color: #ef4444;
+    }
+
+    .state-value.purple {
+      color: #818cf8;
+    }
+
+    .state-value.amber {
+      color: #f59e0b;
+    }
 
     /* Diagram */
-    .diagram { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap; }
+    .diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
     .box {
-      background: #1e293b;
-      border: 2px solid #334155;
+      background: #150d17;
+      border: 2px solid #150d17;
       border-radius: 10px;
       padding: 12px 18px;
       text-align: center;
       min-width: 120px;
       transition: all 0.3s;
     }
-    .box .box-label { font-size: 0.75rem; color: #64748b; }
-    .box .box-name  { font-size: 1rem; font-weight: 700; }
-    .box.active-client  { border-color: #6366f1; box-shadow: 0 0 16px #6366f140; }
-    .box.active-proxy   { border-color: #6366f1; background: #6366f1; box-shadow: 0 0 20px #6366f170; }
-    .box.active-sensor  { border-color: #10b981; box-shadow: 0 0 16px #10b98140; }
-    .box.inactive { opacity: 0.35; }
-    .arrow { font-size: 1.6rem; color: #334155; padding: 0 6px; transition: color 0.3s; }
-    .arrow.active { color: #6366f1; }
+
+    .box .box-label {
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    .box .box-name {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .box.active-client {
+      border-color: #6366f1;
+      box-shadow: 0 0 16px #6366f140;
+    }
+
+    .box.active-proxy {
+      border-color: #6366f1;
+      background: #6366f1;
+      box-shadow: 0 0 20px #6366f170;
+    }
+
+    .box.active-sensor {
+      border-color: #10b981;
+      box-shadow: 0 0 16px #10b98140;
+    }
+
+    .box.inactive {
+      opacity: 0.35;
+    }
+
+    .arrow {
+      font-size: 1.6rem;
+      color: #334155;
+      padding: 0 6px;
+      transition: color 0.3s;
+    }
+
+    .arrow.active {
+      color: #6366f1;
+    }
 
     /* Badges */
     .badge {
@@ -113,224 +274,241 @@
       font-size: 0.75rem;
       font-weight: 600;
     }
-    .badge-green  { background: #052e16; color: #10b981; border: 1px solid #10b981; }
-    .badge-red    { background: #2d0a0a; color: #ef4444; border: 1px solid #ef4444; }
-    .badge-purple { background: #1e1b4b; color: #818cf8; border: 1px solid #6366f1; }
+
+    .badge-green {
+      background: #052e16;
+      color: #10b981;
+      border: 1px solid #10b981;
+    }
+
+    .badge-red {
+      background: #2d0a0a;
+      color: #ef4444;
+      border: 1px solid #ef4444;
+    }
+
+    .badge-purple {
+      background: #1e1b4b;
+      color: #818cf8;
+      border: 1px solid #6366f1;
+    }
   </style>
 </head>
+
 <body>
 
-<div class="container">
-  <div>
-    <h1>Patrón <span>Proxy</span></h1>
-    <p class="subtitle">Demo interactiva — Smart Home IoT 🏠🌡️</p>
-  </div>
+  <div class="container">
+    <div>
+      <h1>Patrón <span>Proxy</span></h1>
+      <p class="subtitle">Smart Home IoT 🏠🌡️</p>
+    </div>
 
-  <!-- Diagrama visual -->
-  <div class="card">
-    <h2>Flujo en tiempo real</h2>
-    <div class="diagram">
-      <div class="box" id="box-client">
-        <div class="box-label">Cliente</div>
-        <div class="box-name">Usuario</div>
+    <!-- Diagrama visual -->
+    <div class="card">
+      <h2>Flujo en tiempo real</h2>
+      <div class="diagram">
+        <div class="box" id="box-client">
+          <div class="box-label">Cliente</div>
+          <div class="box-name">Usuario</div>
+        </div>
+        <div class="arrow" id="arrow1">→</div>
+        <div class="box" id="box-proxy">
+          <div class="box-label">«Proxy»</div>
+          <div class="box-name">SensorProxy</div>
+        </div>
+        <div class="arrow" id="arrow2">→</div>
+        <div class="box" id="box-sensor">
+          <div class="box-label">Objeto Real</div>
+          <div class="box-name">TempSensor</div>
+        </div>
       </div>
-      <div class="arrow" id="arrow1">→</div>
-      <div class="box" id="box-proxy">
-        <div class="box-label">«Proxy»</div>
-        <div class="box-name">SensorProxy</div>
+    </div>
+
+    <!-- Controles -->
+    <div class="card">
+      <h2>Controles</h2>
+      <div class="controls">
+        <label>Rol:</label>
+        <select id="roleSelect">
+          <option value="admin">admin ✅</option>
+          <option value="user">user ❌</option>
+          <option value="guest">guest ❌</option>
+        </select>
+        <button class="btn-primary" onclick="callGetValue()">📡 Leer temperatura</button>
+        <button class="btn-clear" onclick="resetProxy()">🔄 Reset Proxy</button>
+        <button class="btn-clear" onclick="clearLog()">🗑️ Limpiar log</button>
       </div>
-      <div class="arrow" id="arrow2">→</div>
-      <div class="box" id="box-sensor">
-        <div class="box-label">Objeto Real</div>
-        <div class="box-name">TempSensor</div>
+    </div>
+
+    <!-- Estado -->
+    <div class="card">
+      <h2>Estado del Proxy</h2>
+      <div class="state-grid">
+        <div class="state-item">
+          <div class="state-label">Rol actual</div>
+          <div class="state-value purple" id="stateRole">admin</div>
+        </div>
+        <div class="state-item">
+          <div class="state-label">Sensor instanciado (Lazy)</div>
+          <div class="state-value red" id="stateSensor">null ❌</div>
+        </div>
+        <div class="state-item">
+          <div class="state-label">Llamadas totales</div>
+          <div class="state-value amber" id="stateCalls">0</div>
+        </div>
+        <div class="state-item">
+          <div class="state-label">Última temperatura</div>
+          <div class="state-value green" id="stateTemp">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log -->
+    <div class="card">
+      <h2>Consola de salida</h2>
+      <div class="log" id="log">
+        <span class="log-empty">// Haz clic en "Leer temperatura" para comenzar...</span>
       </div>
     </div>
   </div>
 
-  <!-- Controles -->
-  <div class="card">
-    <h2>Controles</h2>
-    <div class="controls">
-      <label>Rol:</label>
-      <select id="roleSelect">
-        <option value="admin">admin ✅</option>
-        <option value="user">user ❌</option>
-        <option value="guest">guest ❌</option>
-      </select>
-      <button class="btn-primary" onclick="callGetValue()">📡 Leer temperatura</button>
-      <button class="btn-clear" onclick="resetProxy()">🔄 Reset Proxy</button>
-      <button class="btn-clear" onclick="clearLog()">🗑️ Limpiar log</button>
-    </div>
-  </div>
-
-  <!-- Estado -->
-  <div class="card">
-    <h2>Estado del Proxy</h2>
-    <div class="state-grid">
-      <div class="state-item">
-        <div class="state-label">Rol actual</div>
-        <div class="state-value purple" id="stateRole">admin</div>
-      </div>
-      <div class="state-item">
-        <div class="state-label">Sensor instanciado (Lazy)</div>
-        <div class="state-value red" id="stateSensor">null ❌</div>
-      </div>
-      <div class="state-item">
-        <div class="state-label">Llamadas totales</div>
-        <div class="state-value amber" id="stateCalls">0</div>
-      </div>
-      <div class="state-item">
-        <div class="state-label">Última temperatura</div>
-        <div class="state-value green" id="stateTemp">—</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Log -->
-  <div class="card">
-    <h2>Consola de salida</h2>
-    <div class="log" id="log">
-      <span class="log-empty">// Haz clic en "Leer temperatura" para comenzar...</span>
-    </div>
-  </div>
-</div>
-
-<script>
-  // ── Clases del Patrón Proxy ──────────────────────────────
-  class TemperatureSensor {
-    getValue() {
-      return 24 + Math.random() * 4;
-    }
-  }
-
-  class TemperatureSensorProxy {
-    constructor(role) {
-      this.role = role;
-      this.sensor = null;
-    }
-    getValue() {
-      if (this.role !== "admin") {
-        throw new Error("Access denied!");
+  <script>
+    // ── Clases del Patrón Proxy ──────────────────────────────
+    class TemperatureSensor {
+      getValue() {
+        return 24 + Math.random() * 4;
       }
-      if (!this.sensor) {
-        this.sensor = new TemperatureSensor();
+    }
+
+    class TemperatureSensorProxy {
+      constructor(role) {
+        this.role = role;
+        this.sensor = null;
       }
-      return this.sensor.getValue();
-    }
-  }
-
-  // ── Estado UI ────────────────────────────────────────────
-  let proxy = new TemperatureSensorProxy("admin");
-  let callCount = 0;
-
-  function getTime() {
-    return new Date().toLocaleTimeString("es-MX", { hour12: false });
-  }
-
-  function addLog(msg, type = "info") {
-    const log = document.getElementById("log");
-    const empty = log.querySelector(".log-empty");
-    if (empty) empty.remove();
-
-    const entry = document.createElement("div");
-    entry.className = `log-entry ${type}`;
-    entry.innerHTML = `<span class="log-time">${getTime()}</span><span class="log-msg">${msg}</span>`;
-    log.appendChild(entry);
-    log.scrollTop = log.scrollHeight;
-  }
-
-  function updateState() {
-    const role = document.getElementById("roleSelect").value;
-    document.getElementById("stateRole").textContent = role;
-    document.getElementById("stateSensor").textContent = proxy.sensor ? "TemperatureSensor ✅" : "null ❌";
-    document.getElementById("stateSensor").className = "state-value " + (proxy.sensor ? "green" : "red");
-    document.getElementById("stateCalls").textContent = callCount;
-  }
-
-  function setDiagram(state) {
-    // state: 'idle' | 'calling' | 'blocked' | 'success'
-    const client = document.getElementById("box-client");
-    const prox   = document.getElementById("box-proxy");
-    const sensor = document.getElementById("box-sensor");
-    const a1     = document.getElementById("arrow1");
-    const a2     = document.getElementById("arrow2");
-
-    client.className = "box";
-    prox.className   = "box";
-    sensor.className = "box";
-    a1.className     = "arrow";
-    a2.className     = "arrow";
-
-    if (state === "calling") {
-      client.classList.add("active-client");
-      prox.classList.add("active-proxy");
-      a1.classList.add("active");
-    } else if (state === "success") {
-      client.classList.add("active-client");
-      prox.classList.add("active-proxy");
-      sensor.classList.add("active-sensor");
-      a1.classList.add("active");
-      a2.classList.add("active");
-    } else if (state === "blocked") {
-      client.classList.add("active-client");
-      prox.classList.add("active-proxy");
-      sensor.classList.add("inactive");
-      a1.classList.add("active");
-    }
-  }
-
-  function callGetValue() {
-    const role = document.getElementById("roleSelect").value;
-    proxy.role = role;
-    callCount++;
-    updateState();
-
-    addLog(`proxy.getValue() llamado con rol: "${role}"`, "info");
-    setDiagram("calling");
-
-    setTimeout(() => {
-      try {
-        const wasNull = proxy.sensor === null;
-        const temp = proxy.getValue();
-        const tempFixed = temp.toFixed(2);
-
-        if (wasNull) {
-          addLog("🔧 Lazy loading: TemperatureSensor instanciado por primera vez", "warn");
+      getValue() {
+        if (this.role !== "admin") {
+          throw new Error("Access denied!");
         }
-        addLog(`✅ Temperatura obtenida: ${tempFixed}°C`, "success");
-        document.getElementById("stateTemp").textContent = tempFixed + "°C";
-        setDiagram("success");
-      } catch (e) {
-        addLog(`❌ Error: ${e.message}`, "error");
-        document.getElementById("stateTemp").textContent = "—";
-        setDiagram("blocked");
+        if (!this.sensor) {
+          this.sensor = new TemperatureSensor();
+        }
+        return this.sensor.getValue();
       }
+    }
+
+    // ── Estado UI ────────────────────────────────────────────
+    let proxy = new TemperatureSensorProxy("admin");
+    let callCount = 0;
+
+    function getTime() {
+      return new Date().toLocaleTimeString("es-MX", { hour12: false });
+    }
+
+    function addLog(msg, type = "info") {
+      const log = document.getElementById("log");
+      const empty = log.querySelector(".log-empty");
+      if (empty) empty.remove();
+
+      const entry = document.createElement("div");
+      entry.className = `log-entry ${type}`;
+      entry.innerHTML = `<span class="log-time">${getTime()}</span><span class="log-msg">${msg}</span>`;
+      log.appendChild(entry);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function updateState() {
+      const role = document.getElementById("roleSelect").value;
+      document.getElementById("stateRole").textContent = role;
+      document.getElementById("stateSensor").textContent = proxy.sensor ? "TemperatureSensor ✅" : "null ❌";
+      document.getElementById("stateSensor").className = "state-value " + (proxy.sensor ? "green" : "red");
+      document.getElementById("stateCalls").textContent = callCount;
+    }
+
+    function setDiagram(state) {
+      // state: 'idle' | 'calling' | 'blocked' | 'success'
+      const client = document.getElementById("box-client");
+      const prox = document.getElementById("box-proxy");
+      const sensor = document.getElementById("box-sensor");
+      const a1 = document.getElementById("arrow1");
+      const a2 = document.getElementById("arrow2");
+
+      client.className = "box";
+      prox.className = "box";
+      sensor.className = "box";
+      a1.className = "arrow";
+      a2.className = "arrow";
+
+      if (state === "calling") {
+        client.classList.add("active-client");
+        prox.classList.add("active-proxy");
+        a1.classList.add("active");
+      } else if (state === "success") {
+        client.classList.add("active-client");
+        prox.classList.add("active-proxy");
+        sensor.classList.add("active-sensor");
+        a1.classList.add("active");
+        a2.classList.add("active");
+      } else if (state === "blocked") {
+        client.classList.add("active-client");
+        prox.classList.add("active-proxy");
+        sensor.classList.add("inactive");
+        a1.classList.add("active");
+      }
+    }
+
+    function callGetValue() {
+      const role = document.getElementById("roleSelect").value;
+      proxy.role = role;
+      callCount++;
       updateState();
 
-      setTimeout(() => setDiagram("idle"), 1200);
-    }, 350);
-  }
+      addLog(`proxy.getValue() llamado con rol: "${role}"`, "info");
+      setDiagram("calling");
 
-  function resetProxy() {
-    const role = document.getElementById("roleSelect").value;
-    proxy = new TemperatureSensorProxy(role);
-    addLog("🔄 Proxy reseteado — sensor vuelve a null", "warn");
-    document.getElementById("stateTemp").textContent = "—";
+      setTimeout(() => {
+        try {
+          const wasNull = proxy.sensor === null;
+          const temp = proxy.getValue();
+          const tempFixed = temp.toFixed(2);
+
+          if (wasNull) {
+            addLog("🔧 Lazy loading: TemperatureSensor instanciado por primera vez", "warn");
+          }
+          addLog(`✅ Temperatura obtenida: ${tempFixed}°C`, "success");
+          document.getElementById("stateTemp").textContent = tempFixed + "°C";
+          setDiagram("success");
+        } catch (e) {
+          addLog(`❌ Error: ${e.message}`, "error");
+          document.getElementById("stateTemp").textContent = "—";
+          setDiagram("blocked");
+        }
+        updateState();
+
+        setTimeout(() => setDiagram("idle"), 1200);
+      }, 350);
+    }
+
+    function resetProxy() {
+      const role = document.getElementById("roleSelect").value;
+      proxy = new TemperatureSensorProxy(role);
+      addLog("🔄 Proxy reseteado — sensor vuelve a null", "warn");
+      document.getElementById("stateTemp").textContent = "—";
+      updateState();
+      setDiagram("idle");
+    }
+
+    function clearLog() {
+      document.getElementById("log").innerHTML = '<span class="log-empty">// Log limpiado...</span>';
+    }
+
+    // Actualizar rol en tiempo real al cambiar el select
+    document.getElementById("roleSelect").addEventListener("change", () => {
+      proxy.role = document.getElementById("roleSelect").value;
+      updateState();
+    });
+
     updateState();
-    setDiagram("idle");
-  }
-
-  function clearLog() {
-    document.getElementById("log").innerHTML = '<span class="log-empty">// Log limpiado...</span>';
-  }
-
-  // Actualizar rol en tiempo real al cambiar el select
-  document.getElementById("roleSelect").addEventListener("change", () => {
-    proxy.role = document.getElementById("roleSelect").value;
-    updateState();
-  });
-
-  updateState();
-</script>
+  </script>
 </body>
+
 </html>
